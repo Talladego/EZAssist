@@ -1,6 +1,6 @@
 ----------------------------------------------------------------
 -- EZAssistConfig
--- Settings: range, clear-on-hostile, notify.
+-- Settings: range, clear-on-hostile, friendly lock, notify.
 ----------------------------------------------------------------
 
 EZAssistConfig = {}
@@ -60,15 +60,17 @@ function EZAssistConfig.Initialize()
         c .. "Info",
         L"- Creates a hotbar macro <icon23166> for /assist.\n\n"
             .. L"- Select a friendly player and click the macro to set that player as your target assist.\n\n"
-            .. L"- Clicking the macro then assists that player (party, warband, or scenario only - the client ignores /assist otherwise). Later clicks keep a locked ally.\n\n"
+            .. L"- Clicking the macro then assists that player (party, warband, or scenario only - the client ignores /assist otherwise).\n\n"
             .. L"- Select yourself and click the macro to clear a selected assist player and revert to auto selection.\n\n"
             .. L"- With no selected player as assist the macro automatically selects the top damage player in the Warband, Party or Scenario within range based on Kill Damage, Deathblows or Total Damage."
     )
     LabelSetText(c .. "RangeLabel", L"Auto assist selection range (ft)")
     LabelSetText(c .. "ClearHostileLabel", L"Clear assist macro on hostile player")
+    LabelSetText(c .. "FriendlyLockLabel", L"Lock assist on the selected ally")
     LabelSetText(c .. "NotifyLabel", L"Chat notifications")
     ButtonSetCheckButtonFlag(c .. "EnabledButton", true)
     ButtonSetCheckButtonFlag(c .. "ClearHostileButton", true)
+    ButtonSetCheckButtonFlag(c .. "FriendlyLockButton", true)
     ButtonSetCheckButtonFlag(c .. "NotifyButton", true)
     ButtonSetText(c_WIN .. "OkayButton", L"Okay")
     ButtonSetText(c_WIN .. "ApplyButton", L"Apply")
@@ -80,6 +82,7 @@ function EZAssistConfig.UpdateFromSettings()
     local s = EnsureSettings()
     ButtonSetPressedFlag(c .. "EnabledButton", s.enabled == true)
     ButtonSetPressedFlag(c .. "ClearHostileButton", s.clearOnHostile == true)
+    ButtonSetPressedFlag(c .. "FriendlyLockButton", s.preferFriendlyTarget ~= false)
     ButtonSetPressedFlag(c .. "NotifyButton", s.notify == true)
     if DoesWindowExist(c .. "RangeEdit") then
         TextEditBoxSetText(c .. "RangeEdit", towstring(tostring(ClampRange(s.range))))
@@ -94,7 +97,7 @@ function EZAssistConfig.ApplyCurrent()
     local s = EnsureSettings()
     s.enabled = ButtonGetPressedFlag(c .. "EnabledButton") == true
     s.clearOnHostile = ButtonGetPressedFlag(c .. "ClearHostileButton") == true
-    s.preferFriendlyTarget = true
+    s.preferFriendlyTarget = ButtonGetPressedFlag(c .. "FriendlyLockButton") == true
     s.notify = ButtonGetPressedFlag(c .. "NotifyButton") == true
     if DoesWindowExist(c .. "RangeEdit") then
         local text = TextEditBoxGetText(c .. "RangeEdit")
@@ -154,6 +157,10 @@ function EZAssistConfig.OnToggleEnabled()
 end
 
 function EZAssistConfig.OnToggleClearHostile()
+    EA_LabelCheckButton.Toggle()
+end
+
+function EZAssistConfig.OnToggleFriendlyLock()
     EA_LabelCheckButton.Toggle()
 end
 

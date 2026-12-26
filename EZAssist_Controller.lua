@@ -6,9 +6,9 @@
 -- Scenario rows: EZAssist.ScenarioStats / GetScenarioPlayers.
 -- Party/warband: GRP_STATS packets (EZAssist.GroupStats; not RoRGroupScoreboard).
 -- Optional clearOnHostile: clears the macro while you have a living hostile player (not NPCs).
--- Friendly lock (always on): press assist while targeting an ally player to lock them.
--- While locked, later presses keep that ally. Press while targeting self to clear
--- and fall back to KD ranking.
+-- Friendly lock (on by default): press assist while targeting an ally player to lock them;
+-- press while targeting self to clear and fall back to KD ranking.
+-- /eza lock off turns this mode off and clears any lock.
 -- A lock also clears when that ally leaves the party or warband.
 -- Enable seats/keeps the managed macro. Disable stops updates and clears /assist text
 -- but does not wipe the macro slot (hard delete + recreate freezes with SwiftAssist
@@ -133,9 +133,8 @@ local function RememberSettings(settings)
     m_notify = settings.notify == true
     m_clearOnHostile = settings.clearOnHostile == true
     m_glowEnabled = settings.glowOnNewAssist ~= false
-    -- Friendly lock is always on (no toggle).
-    m_preferFriendlyTarget = true
-    settings.preferFriendlyTarget = true
+    -- Missing means on, so existing saves keep the lock mode.
+    m_preferFriendlyTarget = settings.preferFriendlyTarget ~= false
 end
 
 --- Fill missing keys on `current`. Does not allocate when every default is already present.
@@ -180,7 +179,7 @@ function SmartAssist.EnsureSettings()
     AssignIfChanged(settings, "notify", settings.notify == true)
     AssignIfChanged(settings, "clearOnHostile", settings.clearOnHostile == true)
     AssignIfChanged(settings, "glowOnNewAssist", settings.glowOnNewAssist ~= false)
-    AssignIfChanged(settings, "preferFriendlyTarget", true)
+    AssignIfChanged(settings, "preferFriendlyTarget", settings.preferFriendlyTarget ~= false)
     settings.autoAssist = nil -- removed; RoR ignores /assist via SendChatText
     RememberSettings(settings)
     return settings
@@ -1459,10 +1458,9 @@ local function ApplyPendingMacroPress()
                     m_refreshNow = true
                 end
             elseif lockKind == "lock" and lockName ~= nil then
-                -- A lock stays on that ally until it is cleared. A later press
-                -- while some other ally is selected must not swap the assist.
-                if m_friendlyAssistLock == nil then
-                    local newKey = NormalizeNameKey(lockName)
+                local newKey = NormalizeNameKey(lockName)
+                local oldKey = NormalizeNameKey(m_friendlyAssistLock)
+                if newKey ~= oldKey then
                     m_friendlyAssistLock = lockName
                     m_friendlyLockSeenOnRoster = false
                     BuildAliveByKey()
@@ -2043,6 +2041,12 @@ function SmartAssist.Sync()
         end
         if IsAssistContext() then
             RefreshAssist()
+        elseif not FriendlyAssistLocked() and m_lastAssistName ~= nil then
+            -- Lock mode turned off outside a group. Drop the leftover assist text.
+            WriteMacro(nil)
+            SetLastAssistName(nil)
+            SetGlowAckName(nil)
+            UpdateMacroGlow()
         end
     else
         UnregisterHandlers()
@@ -2075,6 +2079,9 @@ end
 function SmartAssist.OnSettingsChanged()
     -- Defer SetMacroData / hotbar clears off the config/slash click stack (client crash).
     RememberSettings(SmartAssist.EnsureSettings())
+    if m_preferFriendlyTarget ~= true then
+        ClearFriendlyAssistLock()
+    end
     RequestSync()
 end
 

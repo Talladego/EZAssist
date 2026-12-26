@@ -57,7 +57,7 @@
 
             <Window name="$parentScrollChild">
               <Size>
-                <AbsPoint x="480" y="500" />
+                <AbsPoint x="480" y="540" />
               </Size>
               <Anchors>
                 <Anchor point="topleft" relativePoint="topleft">
@@ -71,7 +71,7 @@
 
                 <Window name="$parentSettings">
                   <Size>
-                    <AbsPoint x="480" y="500" />
+                    <AbsPoint x="480" y="540" />
                   </Size>
                   <Anchors>
                     <Anchor point="topleft" relativePoint="topleft">
@@ -150,10 +150,22 @@
                       </EventHandlers>
                     </Window>
 
-                    <Window name="$parentNotify" inherits="EA_LabelCheckButtonWide">
+                    <Window name="$parentFriendlyLock" inherits="EA_LabelCheckButtonWide">
                       <Anchors>
                         <Anchor point="topleft" relativePoint="topleft">
                           <AbsPoint x="20" y="462" />
+                        </Anchor>
+                      </Anchors>
+                      <EventHandlers>
+                        <EventHandler event="OnInitialize" function="EA_LabelCheckButton.Initialize" />
+                        <EventHandler event="OnLButtonUp" function="EZAssistConfig.OnToggleFriendlyLock" />
+                      </EventHandlers>
+                    </Window>
+
+                    <Window name="$parentNotify" inherits="EA_LabelCheckButtonWide">
+                      <Anchors>
+                        <Anchor point="topleft" relativePoint="topleft">
+                          <AbsPoint x="20" y="498" />
                         </Anchor>
                       </Anchors>
                       <EventHandlers>

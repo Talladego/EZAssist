@@ -492,7 +492,7 @@ assertEq(
     "ending the group should not clear a friendly lock"
 )
 
--- A later press must not swap the lock to whoever is selected now.
+-- Lock mode on: a later press locks the ally selected now.
 PartyUtils.IsPartyActive = function()
     return true
 end
@@ -506,18 +506,21 @@ pressMacro()
 assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Alice", "press should lock Alice again")
 lockName = "Bob"
 pressMacro()
-assertEq(
-    EZAssist.DebugStatus().friendlyAssistLock,
-    "Alice",
-    "pressing while Bob is selected should keep the Alice lock"
-)
-targetingSelf = true
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Bob", "pressing while Bob is selected should lock Bob")
+
+-- Lock mode off: presses do not lock, and turning it off clears an existing lock.
+EZAssist.Settings.preferFriendlyTarget = false
+EZAssist.OnSettingsChanged()
+EZAssist.OnUpdate(0)
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, nil, "turning lock off should clear Bob")
+lockName = "Alice"
 pressMacro()
-assertEq(EZAssist.DebugStatus().friendlyAssistLock, nil, "self press should clear the Alice lock")
-targetingSelf = false
-lockName = "Bob"
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, nil, "press should not lock while lock mode is off")
+EZAssist.Settings.preferFriendlyTarget = true
+EZAssist.OnSettingsChanged()
+EZAssist.OnUpdate(0)
 pressMacro()
-assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Bob", "after a clear, press should lock Bob")
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Alice", "press should lock again after lock mode is turned back on")
 
 if fails > 0 then
     io.stderr:write(tostring(fails) .. " assertion(s) failed\n")

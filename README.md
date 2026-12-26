@@ -2,7 +2,7 @@
 
 Standalone Return of Reckoning addon: one managed hotbar macro `/assist <player>`.
 
-**Friendly lock** (default): press the macro while targeting an ally to lock them. While locked, later presses keep that ally. Target yourself and press to clear. The lock also clears when that ally leaves your party or warband. **Auto KD** (fallback): with no lock, scenarios / party / warband pick by KillDamage -> Deathblows -> Total Damage.
+**Friendly lock** (on by default): press the macro while targeting an ally to lock them; target yourself and press to clear. The lock also clears when that ally leaves your party or warband. Turn the mode off with the config checkbox or `/eza lock off`. **Auto KD**: with no lock, scenarios / party / warband pick by KillDamage -> Deathblows -> Total Damage.
 
 Extracted from [CustomUI](https://github.com/Talladego/CustomUIv3) SmartAssist. Do **not** run both at once.
 
@@ -31,9 +31,10 @@ Extracted from [CustomUI](https://github.com/Talladego/CustomUIv3) SmartAssist. 
 | `/eza clearhostile on\|off` | Clear macro while hostile targeted |
 | `/eza glow on\|off` | Glow while the macro has a target |
 | `/eza notify on\|off` | Chat when pick changes |
+| `/eza lock on\|off` | Lock the selected ally when the macro is pressed |
 | `/eza status` | Diagnostics |
 
-Settings (`EZAssist.Settings`): `enabled`, `clearOnHostile`, `glowOnNewAssist`, `range`, `notify`.
+Settings (`EZAssist.Settings`): `enabled`, `clearOnHostile`, `glowOnNewAssist`, `preferFriendlyTarget`, `range`, `notify`.
 
 ## Deploy
 
