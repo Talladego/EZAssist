@@ -113,6 +113,7 @@ local function PrintHelp()
     EZAssist.Print(L"/eza clearhostile on|off - clear macro while you have a living hostile")
     EZAssist.Print(L"/eza glow on|off - glow while the macro has a target")
     EZAssist.Print(L"/eza notify on|off - chat when the assist target changes")
+    EZAssist.Print(L"/eza lock on|off - lock the selected ally when the macro is pressed")
     EZAssist.Print(L"/eza status - diagnostic snapshot")
     EZAssist.Print(L"Bind the EZAssist macro and press it yourself (RoR ignores /assist from addons).")
 end
@@ -243,6 +244,10 @@ function EZAssist.Slash(input)
     end
     if cmd == "notify" then
         SlashToggleSetting("notify", "notify", rest)
+        return
+    end
+    if cmd == "lock" or cmd == "friendly" then
+        SlashToggleSetting("preferFriendlyTarget", "lock", rest)
         return
     end
     if cmd == "status" or cmd == "debug" then

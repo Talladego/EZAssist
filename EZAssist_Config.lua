@@ -1,6 +1,6 @@
 ----------------------------------------------------------------
 -- EZAssistConfig
--- Settings: range, clear-on-hostile, notify.
+-- Settings: range, clear-on-hostile, friendly lock, notify.
 ----------------------------------------------------------------
 
 EZAssistConfig = {}
@@ -66,9 +66,11 @@ function EZAssistConfig.Initialize()
     )
     LabelSetText(c .. "RangeLabel", L"Auto assist selection range (ft)")
     LabelSetText(c .. "ClearHostileLabel", L"Clear assist macro on hostile player")
+    LabelSetText(c .. "FriendlyLockLabel", L"Lock assist on the selected ally")
     LabelSetText(c .. "NotifyLabel", L"Chat notifications")
     ButtonSetCheckButtonFlag(c .. "EnabledButton", true)
     ButtonSetCheckButtonFlag(c .. "ClearHostileButton", true)
+    ButtonSetCheckButtonFlag(c .. "FriendlyLockButton", true)
     ButtonSetCheckButtonFlag(c .. "NotifyButton", true)
     ButtonSetText(c_WIN .. "OkayButton", L"Okay")
     ButtonSetText(c_WIN .. "ApplyButton", L"Apply")
@@ -80,6 +82,7 @@ function EZAssistConfig.UpdateFromSettings()
     local s = EnsureSettings()
     ButtonSetPressedFlag(c .. "EnabledButton", s.enabled == true)
     ButtonSetPressedFlag(c .. "ClearHostileButton", s.clearOnHostile == true)
+    ButtonSetPressedFlag(c .. "FriendlyLockButton", s.preferFriendlyTarget ~= false)
     ButtonSetPressedFlag(c .. "NotifyButton", s.notify == true)
     if DoesWindowExist(c .. "RangeEdit") then
         TextEditBoxSetText(c .. "RangeEdit", towstring(tostring(ClampRange(s.range))))
@@ -94,7 +97,7 @@ function EZAssistConfig.ApplyCurrent()
     local s = EnsureSettings()
     s.enabled = ButtonGetPressedFlag(c .. "EnabledButton") == true
     s.clearOnHostile = ButtonGetPressedFlag(c .. "ClearHostileButton") == true
-    s.preferFriendlyTarget = true
+    s.preferFriendlyTarget = ButtonGetPressedFlag(c .. "FriendlyLockButton") == true
     s.notify = ButtonGetPressedFlag(c .. "NotifyButton") == true
     if DoesWindowExist(c .. "RangeEdit") then
         local text = TextEditBoxGetText(c .. "RangeEdit")
@@ -154,6 +157,10 @@ function EZAssistConfig.OnToggleEnabled()
 end
 
 function EZAssistConfig.OnToggleClearHostile()
+    EA_LabelCheckButton.Toggle()
+end
+
+function EZAssistConfig.OnToggleFriendlyLock()
     EA_LabelCheckButton.Toggle()
 end
 

@@ -17,6 +17,7 @@
 - A locked ally is cleared when they leave your party or warband
 - Performance improvements.
 - EZAssist no longer spams the UI error log.
+- You can turn off locking the selected ally. The setting is on unless you turn it off.
 
 ## 1.0.2 - 2026-10-28
 
