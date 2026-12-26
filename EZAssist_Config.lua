@@ -60,8 +60,7 @@ function EZAssistConfig.Initialize()
         c .. "Info",
         L"- Creates a hotbar macro <icon23166> for /assist.\n\n"
             .. L"- Select a friendly player and click the macro to set that player as your target assist.\n\n"
-            .. L"- Clicking the macro then assists that player (party, warband, or scenario only - the client ignores /assist otherwise).\n\n"
-            .. L"- While an ally is locked, clicking the macro keeps that ally, even if another ally is selected.\n\n"
+            .. L"- Clicking the macro then assists that player (party, warband, or scenario only - the client ignores /assist otherwise). Later clicks keep a locked ally.\n\n"
             .. L"- Select yourself and click the macro to clear a selected assist player and revert to auto selection.\n\n"
             .. L"- With no selected player as assist the macro automatically selects the top damage player in the Warband, Party or Scenario within range based on Kill Damage, Deathblows or Total Damage."
     )
