@@ -17,6 +17,7 @@
 - A locked ally is cleared when they leave your party or warband
 - Performance improvements.
 - EZAssist no longer spams the UI error log.
+- A locked ally stays the assist target when you press the macro, even if another ally is selected. Select yourself and press the macro to clear the lock.
 
 ## 1.0.2 - 2026-10-28
 

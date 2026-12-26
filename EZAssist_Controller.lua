@@ -6,8 +6,9 @@
 -- Scenario rows: EZAssist.ScenarioStats / GetScenarioPlayers.
 -- Party/warband: GRP_STATS packets (EZAssist.GroupStats; not RoRGroupScoreboard).
 -- Optional clearOnHostile: clears the macro while you have a living hostile player (not NPCs).
--- Friendly lock (always on): press assist while targeting an ally player to lock them;
--- press while targeting self to clear and fall back to KD ranking.
+-- Friendly lock (always on): press assist while targeting an ally player to lock them.
+-- While locked, later presses keep that ally. Press while targeting self to clear
+-- and fall back to KD ranking.
 -- A lock also clears when that ally leaves the party or warband.
 -- Enable seats/keeps the managed macro. Disable stops updates and clears /assist text
 -- but does not wipe the macro slot (hard delete + recreate freezes with SwiftAssist
@@ -1458,9 +1459,10 @@ local function ApplyPendingMacroPress()
                     m_refreshNow = true
                 end
             elseif lockKind == "lock" and lockName ~= nil then
-                local newKey = NormalizeNameKey(lockName)
-                local oldKey = NormalizeNameKey(m_friendlyAssistLock)
-                if newKey ~= oldKey then
+                -- A lock stays on that ally until it is cleared. A later press
+                -- while some other ally is selected must not swap the assist.
+                if m_friendlyAssistLock == nil then
+                    local newKey = NormalizeNameKey(lockName)
                     m_friendlyAssistLock = lockName
                     m_friendlyLockSeenOnRoster = false
                     BuildAliveByKey()

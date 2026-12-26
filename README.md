@@ -2,7 +2,7 @@
 
 Standalone Return of Reckoning addon: one managed hotbar macro `/assist <player>`.
 
-**Friendly lock** (default): press the macro while targeting an ally to lock them; target yourself and press to clear. The lock also clears when that ally leaves your party or warband. **Auto KD** (fallback): with no lock, scenarios / party / warband pick by KillDamage -> Deathblows -> Total Damage.
+**Friendly lock** (default): press the macro while targeting an ally to lock them. While locked, later presses keep that ally. Target yourself and press to clear. The lock also clears when that ally leaves your party or warband. **Auto KD** (fallback): with no lock, scenarios / party / warband pick by KillDamage -> Deathblows -> Total Damage.
 
 Extracted from [CustomUI](https://github.com/Talladego/CustomUIv3) SmartAssist. Do **not** run both at once.
 

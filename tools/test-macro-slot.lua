@@ -425,6 +425,7 @@ SystemData.TargetObjectType = {
     ALLY_NON_PLAYER = 4,
 }
 local lockName = "Alice"
+local targetingSelf = false
 TargetInfo = {
     FRIENDLY_TARGET = "selffriendlytarget",
     HOSTILE_TARGET = "selfhostiletarget",
@@ -432,6 +433,9 @@ TargetInfo = {
         selffriendlytarget = { healthPercent = 100 },
     },
     UnitType = function()
+        if targetingSelf then
+            return SystemData.TargetObjectType.SELF
+        end
         return SystemData.TargetObjectType.ALLY_PLAYER
     end,
     UnitName = function()
@@ -487,6 +491,33 @@ assertEq(
     "Carol",
     "ending the group should not clear a friendly lock"
 )
+
+-- A later press must not swap the lock to whoever is selected now.
+PartyUtils.IsPartyActive = function()
+    return true
+end
+partyNames = { "Alice", "Bob" }
+targetingSelf = true
+pressMacro()
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, nil, "self press should clear the Carol lock")
+targetingSelf = false
+lockName = "Alice"
+pressMacro()
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Alice", "press should lock Alice again")
+lockName = "Bob"
+pressMacro()
+assertEq(
+    EZAssist.DebugStatus().friendlyAssistLock,
+    "Alice",
+    "pressing while Bob is selected should keep the Alice lock"
+)
+targetingSelf = true
+pressMacro()
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, nil, "self press should clear the Alice lock")
+targetingSelf = false
+lockName = "Bob"
+pressMacro()
+assertEq(EZAssist.DebugStatus().friendlyAssistLock, "Bob", "after a clear, press should lock Bob")
 
 if fails > 0 then
     io.stderr:write(tostring(fails) .. " assertion(s) failed\n")
